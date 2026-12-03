@@ -2,7 +2,7 @@
   "version": 1,
   "sourceName": "Official Call of Duty Patch Notes",
   "sourceUrl": "https://www.callofduty.com/patchnotes",
-  "generatedAt": "2026-12-02T05:46:25.699Z",
+  "generatedAt": "2026-12-03T10:14:45.044Z",
   "streams": [
     {
       "id": "mw4",
@@ -10,7 +10,7 @@
       "gameName": "Call of Duty: Modern Warfare 4",
       "latest": {
         "title": "Modern Warfare 4 Season 1 Patch Notes",
-        "date": "November 19, 2026",
+        "date": "December 02, 2026",
         "url": "https://www.callofduty.com/patchnotes/2026/11/call-of-duty-modern-warfare-4-season-1-patch-notes",
         "imageUrl": "https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/patchnotes/body/mw4/mp/season-1/MW4-Patch-Notes-Tout-3.jpg"
       },
@@ -32,12 +32,17 @@
       "gameCode": "WARZONE",
       "gameName": "Call of Duty: Warzone",
       "latest": {
-        "title": "Call of Duty: Warzone Season 1 Patch Notes",
-        "date": "November 19, 2026",
-        "url": "https://www.callofduty.com/patchnotes/2026/11/call-of-duty-mw4-warzone-season-1-patch-notes",
-        "imageUrl": "https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/patchnotes/body/mw4/wz/season-1/WZ-Season-1-Patch-Notes.jpg"
+        "title": "Call of Duty: Warzone Season 1 Reloaded",
+        "date": "December 02, 2026",
+        "url": "https://www.callofduty.com/patchnotes/2026/12/call-of-duty-mw4-warzone-season-1-reloaded-patch-notes",
+        "imageUrl": "https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/patchnotes/body/mw4/wz/season-1-reloaded/Main-Image-2.jpg"
       },
       "previous": [
+        {
+          "title": "Call of Duty: Warzone Season 1 Patch Notes",
+          "date": "November 19, 2026",
+          "url": "https://www.callofduty.com/patchnotes/2026/11/call-of-duty-mw4-warzone-season-1-patch-notes"
+        },
         {
           "title": "Call of Duty: Warzone Season 06 Patch Notes",
           "date": "October 14, 2026",
@@ -47,11 +52,6 @@
           "title": "Call of Duty: Warzone Season 05 Reloaded Patch Notes",
           "date": "August 28, 2026",
           "url": "https://www.callofduty.com/patchnotes/2026/08/call-of-duty-bo7-warzone-season-05-reloaded-patch-notes"
-        },
-        {
-          "title": "Call of Duty: Warzone Season 05 Patch Notes",
-          "date": "August 12, 2026",
-          "url": "https://www.callofduty.com/patchnotes/2026/07/call-of-duty-bo7-warzone-season-05-patch-notes"
         }
       ]
     }
