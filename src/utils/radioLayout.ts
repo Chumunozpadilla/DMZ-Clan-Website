@@ -5,6 +5,21 @@ export type RadioLayoutRequest = {
   align?: 'left' | 'right';
 };
 
+type RadioPanel = RadioLayoutRequest & {
+  collapsed: boolean;
+  manuallyCollapsed: boolean;
+};
+
+export function updateRadioPanel(panel: RadioPanel, action: RadioLayoutRequest | 'toggle'): RadioPanel {
+  if (action === 'toggle') {
+    return { ...panel, collapsed: !panel.collapsed, manuallyCollapsed: !panel.collapsed };
+  }
+
+  // Compact on entry, but don't undo a visitor's choice on repeated scroll events.
+  if (panel.compact === action.compact && panel.align === action.align) return panel;
+  return { ...action, collapsed: action.compact || panel.manuallyCollapsed, manuallyCollapsed: panel.manuallyCollapsed };
+}
+
 const compactRequests = new Map<string, NonNullable<RadioLayoutRequest['align']>>();
 
 export const getCurrentRadioLayoutRequest = (): RadioLayoutRequest => {

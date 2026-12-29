@@ -2141,12 +2141,16 @@ dt {
   width: min(19rem, calc(100vw - 2rem));
 }
 
-html[data-dmz-radio-compact] .tactical-radio {
-  width: min(19rem, calc(100vw - 2rem));
+.tactical-radio.collapsed .radio-panel-top {
+  gap: 0.4rem;
 }
 
-html[data-dmz-radio-compact] .tactical-radio > :not(.radio-panel-top) {
-  display: none;
+.radio-title > div {
+  min-width: 0;
+}
+
+.radio-panel-top .primary {
+  margin-left: auto;
 }
 
 @media (min-width: 641px) {

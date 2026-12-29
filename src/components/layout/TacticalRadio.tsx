@@ -1,9 +1,10 @@
 import { ChevronDown, ChevronUp, Pause, Play, Radio, Volume2, VolumeX } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { assetPath } from '../../utils/assetPath';
 import {
   getCurrentRadioLayoutRequest,
   radioLayoutEvent,
+  updateRadioPanel,
   type RadioLayoutRequest,
 } from '../../utils/radioLayout';
 
@@ -35,6 +36,7 @@ const readStoredMuted = () => window.localStorage.getItem(mutedKey) === 'true';
 
 export default function TacticalRadio() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playButtonRef = useRef<HTMLButtonElement | null>(null);
   const manuallyPausedRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [needsActivation, setNeedsActivation] = useState(false);
@@ -42,9 +44,10 @@ export default function TacticalRadio() {
   const [isMuted, setIsMuted] = useState(() => readStoredMuted());
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const [layoutRequest, setLayoutRequest] = useState<RadioLayoutRequest>(() => getCurrentRadioLayoutRequest());
-  const isVisuallyCollapsed = isCollapsed || layoutRequest.compact;
+  const [panel, dispatch] = useReducer(updateRadioPanel, undefined, () => {
+    const layout = getCurrentRadioLayoutRequest();
+    return { ...layout, collapsed: layout.compact, manuallyCollapsed: false };
+  });
 
   const attemptPlayback = useCallback(async () => {
     const audio = audioRef.current;
@@ -63,11 +66,11 @@ export default function TacticalRadio() {
 
   useEffect(() => {
     const handleLayoutRequest = (event: Event) => {
-      setLayoutRequest((event as CustomEvent<RadioLayoutRequest>).detail);
+      dispatch((event as CustomEvent<RadioLayoutRequest>).detail);
     };
 
     window.addEventListener(radioLayoutEvent, handleLayoutRequest);
-    setLayoutRequest(getCurrentRadioLayoutRequest());
+    dispatch(getCurrentRadioLayoutRequest());
     return () => window.removeEventListener(radioLayoutEvent, handleLayoutRequest);
   }, []);
 
@@ -129,7 +132,9 @@ export default function TacticalRadio() {
       return;
     }
 
-    const retryOnInteraction = () => {
+    const retryOnInteraction = (event: Event) => {
+      // Let the play button handle its own click instead of starting and immediately pausing.
+      if (event.target instanceof Node && playButtonRef.current?.contains(event.target)) return;
       attemptPlayback();
     };
 
@@ -186,37 +191,49 @@ export default function TacticalRadio() {
     }
   };
 
+  const playButton = (
+    <button
+      ref={playButtonRef}
+      className="radio-icon-button primary"
+      type="button"
+      aria-label={isPlaying ? 'Pause DMZ Tactical Radio' : 'Play DMZ Tactical Radio'}
+      onClick={handlePlayPause}
+    >
+      {isPlaying ? <Pause size={18} /> : <Play size={18} />}
+    </button>
+  );
+
   return (
     <aside
       className={[
         'tactical-radio',
-        isVisuallyCollapsed ? 'collapsed' : '',
-        layoutRequest.compact ? `collision-compact collision-${layoutRequest.align}` : '',
+        panel.collapsed ? 'collapsed' : '',
+        panel.compact ? `collision-compact collision-${panel.align}` : '',
       ].filter(Boolean).join(' ')}
       aria-label="DMZ Tactical Radio"
     >
       <audio ref={audioRef} src={audioSrc} autoPlay loop preload="auto" />
       <div className="radio-panel-top">
         <div className="radio-title">
-          <Radio size={18} aria-hidden="true" />
+          {!panel.collapsed && <Radio size={18} aria-hidden="true" />}
           <div>
             <strong>DMZ Tactical Radio</strong>
             <small>This Is How We Do It</small>
           </div>
         </div>
+        {panel.collapsed && playButton}
         <button
           className="radio-icon-button"
           type="button"
-          aria-label={isVisuallyCollapsed ? 'Expand tactical radio' : 'Collapse tactical radio'}
-          onClick={() => setIsCollapsed((value) => !value)}
-          disabled={layoutRequest.compact}
-          title={layoutRequest.compact ? 'Radio controls are compact while Armory controls are in view.' : undefined}
+          aria-label={panel.collapsed ? 'Expand tactical radio' : 'Collapse tactical radio'}
+          aria-expanded={!panel.collapsed}
+          onClick={() => dispatch('toggle')}
         >
-          {isVisuallyCollapsed ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+          {panel.collapsed ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
       </div>
 
-      {!isVisuallyCollapsed ? (
+      {!panel.collapsed ? (
         <>
           {needsActivation ? (
             <button className="radio-activation" type="button" onClick={attemptPlayback}>
@@ -232,14 +249,7 @@ export default function TacticalRadio() {
           </div>
 
           <div className="radio-controls">
-            <button
-              className="radio-icon-button primary"
-              type="button"
-              aria-label={isPlaying ? 'Pause DMZ Tactical Radio' : 'Play DMZ Tactical Radio'}
-              onClick={handlePlayPause}
-            >
-              {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-            </button>
+            {playButton}
             <button
               className="radio-icon-button"
               type="button"
